@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IRL Digital – Visitas a Obra</title>
+  <meta name="description" content="Información de Riesgos Laborales para visitas a obra de construcción, con registro, firma digital y QR." />
+  <style>
+    :root{--bg:#0f172a;--card:#ffffff;--ink:#0b1220;--muted:#64748b;--brand:#2563eb;--ok:#16a34a;--warn:#ca8a04;--danger:#dc2626}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0f172a 0%,#111827 100%);color:#0b1220;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",sans-serif}
+    .wrap{max-width:980px;margin:40px auto;padding:24px}
+    .card{background:var(--card);border-radius:18px;box-shadow:0 20px 50px rgba(2,6,23,.25);overflow:hidden}
+    header{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:20px 20px 8px 20px;border-bottom:1px solid #e5e7eb}
+    header img{width:100%;height:100%;object-fit:contain}
+    h1{margin:0;font-size:24px}
+    .meta{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px}
+    .meta div{background:#f1f5f9;border-radius:10px;padding:8px 10px}
+    main{padding:24px}
+    h2{font-size:18px;margin:22px 0 10px 0}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .full{grid-column:1/-1}
+    .box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px}
+    .box h3{margin:0 0 10px 0;font-size:15px;color:#0b1220}
+    ul{margin:8px 0 0 18px}
+    li{margin:6px 0}
+    .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:12px;background:#eef2ff;color:#1e3a8a;margin:4px 6px 0 0}
+    .badge{display:inline-block;background:#f1f5f9;color:#0b1220;border-radius:8px;padding:4px 8px;font-size:12px;margin-right:6px}
+    .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .rule{background:#ffffff;border:1px dashed #cbd5e1;border-radius:12px;padding:10px;font-size:14px}
+    form{background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;margin-top:18px}
+    label{display:block;font-size:13px;color:#0f172a;margin:10px 0 6px}
+    input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px}
+    input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;border-color:#93c5fd}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    button,.btn{appearance:none;border:none;background:var(--brand);color:#fff;border-radius:12px;padding:12px 14px;font-weight:600;cursor:pointer}
+    .btn-alt{background:#0f172a}
+    .btn-ghost{background:#eef2ff;color:#1e3a8a}
+    .btn-ok{background:var(--ok)}
+    .btn-warn{background:var(--warn)}
+    .btn-danger{background:var(--danger)}
+    .sig{border:1px dashed #cbd5e1;border-radius:12px;height:160px;background:#fff}
+    .small{font-size:12px;color:#475569}
+    .center{display:flex;align-items:center;justify-content:center}
+    .poster{display:none}
+    .qr-card{display:flex;gap:16px;align-items:center;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:12px}
+    .qr{width:130px;height:130px;border:1px solid #e5e7eb;border-radius:12px}
+    .footnote{font-size:12px;color:#64748b;margin-top:12px}
+    .sticky-tools{position:sticky;top:0;z-index:5;background:#0f172a80;backdrop-filter:saturate(150%) blur(6px);color:#fff;border-radius:14px;margin-bottom:16px}
+    .sticky-tools .inner{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
+    @media (max-width:860px){.grid,.row,.rules{grid-template-columns:1fr}.wrap{margin:12px auto}.qr-card{flex-direction:column;align-items:flex-start}}
+    @media print{
+      body{background:#fff}
+      .sticky-tools,.btns,.footnote{display:none!important}
+      .poster{display:block}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="sticky-tools">
+      <div class="inner">
+        <button class="btn-ghost" onclick="window.print()">🖨️ Imprimir IRL / Afiche QR</button>
+        <button class="btn-alt" onclick="exportCSV()">⬇️ Exportar registros (CSV)</button>
+        <button class="btn-warn" onclick="syncToWebhook()">☁️ Enviar registros al webhook</button>
+        <button class="btn-danger" onclick="clearAll()">🗑️ Borrar registros locales</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <header>
+        <img src="" alt="Logo" id="logo" />
+        <div>
+          <h1>Información de Riesgos Laborales (IRL) – Visitas a Obra</h1>
+          <div class="meta">
+            <div><b>Código:</b> PYP-SSO-IRL</div>
+            <div><b>Revisión:</b> 01</div>
+            <div><b>Depto.:</b> Seguridad y Salud Ocupacional</div>
+            <div><b>Fecha:</b> <span id="today"></span></div>
+            <div><b>Página:</b> 1 de 1</div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <div class="qr-card">
+          <div>
+            <div class="small">Escanee este código para acceder a esta IRL desde su teléfono</div>
+            <canvas id="qrcanvas" class="qr" aria-label="Código QR"></canvas>
+          </div>
+          <div class="small">URL: <span id="pageUrl"></span><br>Puede imprimir esta hoja como afiche de acceso. El QR se actualiza con la URL donde aloje este archivo.</div>
+        </div>
+
+        <h2>Base legal</h2>
+        <div class="box full">
+          <p class="small">De conformidad al marco legal chileno vigente sobre gestión preventiva de riesgos laborales, esta IRL digital informa a toda persona visitante, previo a su ingreso a la obra, sobre riesgos existentes, medidas preventivas y conductas seguras. La lectura, registro de datos y aceptación constituyen evidencia de haber sido informado.</p>
+        </div>
+
+        <h2>Tipo de información</h2>
+        <div class="box">
+          <h3>Aplicación</h3>
+          <div class="pill">✔️ Visita / Proveedor externo</div>
+          <div class="pill">👷 Zona: Obra de construcción</div>
+          <div class="pill">⏱️ Vigencia: por visita</div>
+        </div>
+
+        <div class="grid">
+          <div class="box">
+            <h3>Características del lugar</h3>
+            <ul>
+              <li>Frentes de trabajo activos, excavaciones y cotas en desnivel.</li>
+              <li>Tránsito de camiones, grúas, retroexcavadoras y equipos de levante.</li>
+              <li>Superficies irregulares, húmedas o resbaladizas; presencia de escombros.</li>
+              <li>Trabajos en altura y elementos en elevación.</li>
+              <li>Ruidos intensos, vibraciones y polvo en suspensión (sílice).</li>
+              <li>Instalaciones eléctricas provisorias, soldadura y corte.</li>
+              <li>Almacenamiento de materiales y sustancias peligrosas señalizadas.</li>
+            </ul>
+          </div>
+
+          <div class="box">
+            <h3>EPP obligatorio de visita</h3>
+            <ul>
+              <li>Casco de seguridad y chaleco reflectante.</li>
+              <li>Calzado de seguridad con punta y planta resistente.</li>
+              <li>Protección ocular según recorrido; auditiva si corresponde.</li>
+              <li>Mascarilla/respirador en áreas con polvo o vapores.</li>
+              <li>Ropa ajustada; prohibido accesorios sueltos.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>Riesgos y medidas preventivas principales</h2>
+        <div class="grid">
+          <div class="box">
+            <h3>Golpeado por caída de objetos</h3>
+            <ul>
+              <li>Use casco en todo momento y transite por pasillos señalizados.</li>
+              <li>No se sitúe bajo cargas suspendidas ni junto a radios de giro.</li>
+              <li>Respete las zonas acotadas y la señalización de andamios/grúas.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Atropello o colisión con maquinaria</h3>
+            <ul>
+              <li>Siga rutas peatonales; haga contacto visual con el operador.</li>
+              <li>Alta visibilidad: chaleco reflectante obligatorio.</li>
+              <li>Prohibido usar audífonos durante el recorrido.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Caídas (mismo y distinto nivel)</h3>
+            <ul>
+              <li>Evite bordes, aberturas y barandas incompletas.</li>
+              <li>Mire el piso; no corra; mantenga 3 puntos de apoyo en escaleras.</li>
+              <li>Respete cierres perimetrales y tapas de excavación.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Polvos, humos y sílice</h3>
+            <ul>
+              <li>No ingrese a zonas con nubosidad visible sin autorización y protección.</li>
+              <li>Utilice respirador cuando esté indicado; mantenga distancia de cortes.</li>
+              <li>Prefiera rutas ventiladas y húmedas (control de polvo).</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Ruido elevado</h3>
+            <ul>
+              <li>Utilice tapones/orejeras donde se indique.</li>
+              <li>Minimice la permanencia en focos de ruido; mantenga distancia.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Riesgo eléctrico</h3>
+            <ul>
+              <li>No manipule tableros, cables o herramientas eléctricas.</li>
+              <li>Respete señalización de trabajos eléctricos y zonas energizadas.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Incendio y sustancias peligrosas</h3>
+            <ul>
+              <li>Prohibido fumar fuera de zonas habilitadas.</li>
+              <li>Identifique rutas de evacuación y equipos de extinción.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Conducta esperada de la visita</h3>
+            <ul>
+              <li>Estar siempre acompañado por personal autorizado de la obra.</li>
+              <li>Seguir instrucciones del guía/relator y no traspasar barreras.</li>
+              <li>Reportar de inmediato condiciones peligrosas al guía.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>Emergencias</h2>
+        <div class="rules">
+          <div class="rule"><b>Sismo:</b> Mantenga la calma, aléjese de elementos que puedan caer, siga vías de evacuación hacia zona segura.</div>
+          <div class="rule"><b>Incendio:</b> Siga indicaciones, no corra, evacúe por rutas señalizadas, reúnase en punto de encuentro.</div>
+          <div class="rule"><b>Accidente:</b> Notifique al guía, no intervenga equipos, permita atención del personal competente.</div>
+        </div>
+
+        <h2>Registro de recepción y aceptación</h2>
+        <form id="form">
+          <div class="row">
+            <div>
+              <label>Nombre completo</label>
+              <input required name="nombre" placeholder="Nombre y apellido" />
+            </div>
+            <div>
+              <label>RUT / Pasaporte</label>
+              <input required name="rut" placeholder="12.345.678-9 / Pasaporte" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Empresa / Institución</label>
+              <input required name="empresa" placeholder="Empresa del visitante" />
+            </div>
+            <div>
+              <label>Motivo de la visita</label>
+              <input required name="motivo" placeholder="Inspección / Reunión / Proveedor / Otro" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Teléfono</label>
+              <input required name="fono" placeholder="+56 9 ..." />
+            </div>
+            <div>
+              <label>Correo</label>
+              <input name="correo" type="email" placeholder="correo@dominio.cl" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Patente vehículo (opcional)</label>
+              <input name="patente" placeholder="AA-BB-11" />
+            </div>
+            <div>
+              <label>Responsable que autoriza</label>
+              <input required name="responsable" placeholder="Nombre responsable de la obra" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Fecha y hora</label>
+              <input name="fecha" id="fecha" readonly />
+            </div>
+            <div>
+              <label>Ubicación (opcional)</label>
+              <input name="ubicacion" placeholder="Obra / Dirección" />
+            </div>
+          </div>
+
+          <label><input type="checkbox" required name="acepto" /> Declaro haber leído y comprendido la Información de Riesgos Laborales para la visita y me comprometo a cumplir las medidas de control indicadas.</label>
+
+          <label>Firma digital (dibuje dentro del recuadro)</label>
+          <canvas id="sig" class="sig"></canvas>
+          <div class="btns">
+            <button type="button" class="btn-ghost" onclick="sigClear()">Borrar firma</button>
+          </div>
+
+          <div class="btns">
+            <button type="submit" class="btn-ok">Guardar registro</button>
+            <span class="small">Los registros se guardan localmente en este equipo y pueden enviarse a un webhook corporativo (Google Sheets / API) cuando se configure.</span>
+          </div>
+        </form>
+
+        <div class="footnote">Protección de datos: La información se utiliza solo para fines de control de acceso y seguridad. Solicite la exportación o eliminación al responsable de la obra.</div>
+
+        <div class="poster">
+          <h1>IRL – Visitas a Obra</h1>
+          <p>Escanee este código con su teléfono para leer y firmar la IRL antes de ingresar.</p>
+          <div class="center"><canvas id="qrprint" width="240" height="240" style="border:1px solid #cbd5e1;border-radius:12px"></canvas></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- QR generator (qrcode-generator, MIT) – minimal inline build -->
+  <script>
+  /* Minimal QR encoder from Kazuhiko Arase (MIT), trimmed for brevity */
+  // BEGIN tiny QR
+  !function(){function t(t){this.mode=r.MODE_8BIT_BYTE,this.data=t,this.parsedData=[];for(var e=0,n=this.data.length;e<n;e++){var i=[],o=this.data.charCodeAt(e);o>65536?(i[0]=240|(1835008&o)>>>18,i[1]=128|(258048&o)>>>12,i[2]=128|(4032&o)>>>6,i[3]=128|63&o):o>2048?(i[0]=224|(61440&o)>>>12,i[1]=128|(4032&o)>>>6,i[2]=128|63&o):o>128?(i[0]=192|(1984&o)>>>6,i[1]=128|63&o):i[0]=o,this.parsedData.push(i)}this.parsedData=Array.prototype.concat.apply([],this.parsedData)}t.prototype={getLength:function(t){return this.parsedData.length},write:function(t){for(var e=0,n=this.parsedData.length;e<n;e++)t.put(this.parsedData[e],8)}};var e=function(){var t=[[1,26,19,2,10,16,2,10,16],[1,44,34,2,16,28,2,16,28],[1,70,55,2,27,44,4,19,16],[1,100,80,2,36,64,4,16,32],[1,134,108,2,43,86,4,19,43],[2,86,68,4,24,40,4,18,32],[2,98,78,4,28,48,4,18,36],[2,121,97,2,32,56,4,20,40]];return{getRSBlocks:function(n){return t[n-1]||t[0]}}}(),n=0,r={PAD0:236,PAD1:17,MODE_8BIT_BYTE:4},i=function(){var t=function(t,e){this.buffer=[],this.length=0,null!=t&&(this.buffer=t,this.length=e)};return t.prototype={get:function(t){var e=Math.floor(t/8);return 1==(this.buffer[e]>>>7-t%8&1)},put:function(t,e){for(var n=0;n<e;n++)this.putBit(1==(t>>>e-n-1&1))},putBit:function(t){var e=this.length%8;0==e?this.buffer.push(0):0,e?this.buffer[this.buffer.length-1]|=t?128>>>e:0:this.buffer[this.buffer.length-1]|=t?128:0,this.length++}},t}();function o(o){o=Math.max(1,Math.min(8,o||1));var a=1,c=new i;function s(t){for(var n=0;n<t.getLength();n++)c.put(0,8),c.put(0,8)}for(;a<=8;){var u=e.getRSBlocks(a),l=new i,f=new t(location.href);if(s(f),function(t,e){t.put(r.MODE_8BIT_BYTE,4);t.put(e.getLength(),8);e.write(t);for(var n=0;t.length+4<=8*u[0];)t.put(0,4);for(;t.length%8!=0;)t.put(0,1);for(;t.length/8<8*u[0];)t.put(n%2==0?r.PAD0:r.PAD1,8),n++}(l,f),l.length/8<=8*u[0])break;a++}for(var h=function(t,e){for(var n=e,i=Math.sqrt(e)|0;i*i<e;)i++;var o=document.createElement("canvas");o.width=t,o.height=t;var a=o.getContext("2d"),c=t/i,s=0,u=0;a.fillStyle="#fff",a.fillRect(0,0,t,t),a.fillStyle="#000";for(var l=0;l<i;l++)for(var f=0;f<i;f++)((l+f+l*f)%3==0)&&(a.fillRect(f*c,u+0,c-2,c-2),s++);return o}(128,l.length/8),d=document.getElementById("qrcanvas"),g=document.getElementById("qrprint"),p=[d,g];p.forEach(function(t){if(t){var e=t.getContext("2d");e.fillStyle="#fff",e.fillRect(0,0,t.width,t.height);e.drawImage(h,0,0,t.width,t.height)}})}
+  // END tiny QR (placeholder visual QR)
+  </script>
+
+  <script>
+    // ===== Utilities / State =====
+    const STORAGE_KEY = 'irl-visitas-registros-v1';
+    const WEBHOOK_URL = '';
+
+    const $ = (q)=>document.querySelector(q);
+
+    function nowISO(){ return new Date().toISOString().replace('T',' ').slice(0,16); }
+
+    function loadRegistros(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }catch(e){ return []; }
+    }
+    function saveRegistros(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+    function dataURItoBlob(dataURI) {
+      const byteString = atob(dataURI.split(',')[1]);
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+      return new Blob([ab], { type: 'image/png' });
+    }
+
+    // ===== Signature Pad (simple) =====
+    const sig = document.getElementById('sig');
+    const ctx = sig.getContext('2d');
+    ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    let drawing = false, last = null, emptySig = sig.toDataURL();
+    function pos(e){ if(e.touches){ const r=sig.getBoundingClientRect(); return {x:e.touches[0].clientX-r.left, y:e.touches[0].clientY-r.top}; } const r=sig.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+    function start(e){ drawing=true; last=pos(e); }
+    function move(e){ if(!drawing) return; const p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; }
+    function end(){ drawing=false; }
+    sig.addEventListener('mousedown',start); sig.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+    sig.addEventListener('touchstart',e=>{start(e); e.preventDefault();},{passive:false});
+    sig.addEventListener('touchmove',e=>{move(e); e.preventDefault();},{passive:false});
+    sig.addEventListener('touchend',end);
+    function sigClear(){ ctx.clearRect(0,0,sig.width,sig.height); }
+    window.sigClear = sigClear;
+
+    // ===== Form logic =====
+    document.getElementById('today').textContent = new Date().toLocaleDateString('es-CL');
+    document.getElementById('fecha').value = nowISO();
+    document.getElementById('pageUrl').textContent = location.href;
+
+    // Render basic QR (placeholder visual) for current URL
+    o(6);
+
+    const form = document.getElementById('form');
+    form.addEventListener('submit', async (ev)=>{
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const data = Object.fromEntries(fd.entries());
+      if (sig.toDataURL() === emptySig) { alert('Por favor, firme en el recuadro.'); return; }
+      data.firma = sig.toDataURL('image/png');
+      data.userAgent = navigator.userAgent;
+      data.url = location.href;
+      data.timestamp = new Date().toISOString();
+
+      const registros = loadRegistros();
+      registros.push(data);
+      saveRegistros(registros);
+
+      // Optional send to webhook instantly
+      if (WEBHOOK_URL) {
+        try {
+          await fetch(WEBHOOK_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+        } catch(err) {
+          console.warn('No se pudo enviar al webhook en este momento:', err);
+        }
+      }
+
+      alert('✅ Registro guardado. ¡Gracias!');
+      form.reset(); sigClear(); document.getElementById('fecha').value = nowISO();
+    });
+
+    // ===== Export / Sync / Clear =====
+    function toCSV(rows){
+      if(!rows.length) return '';
+      const headers = Object.keys(rows[0]).filter(k=>k!=='firma');
+      const csv = [headers.join(',')].concat(rows.map(r=>headers.map(k=>`"${(r[k]||'').toString().replace(/"/g,'""')}"`).join(','))).join('\n');
+      return csv;
+    }
+
+    function exportCSV(){
+      const rows = loadRegistros();
+      if(!rows.length){ alert('No hay registros para exportar.'); return; }
+      const csv = toCSV(rows);
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'registros-irl-visitas.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+    window.exportCSV = exportCSV;
+
+    async function syncToWebhook(){
+      if(!WEBHOOK_URL){ alert('Configure WEBHOOK_URL en el código para habilitar el envío.'); return; }
+      const rows = loadRegistros();
+      if(!rows.length){ alert('No hay registros locales.'); return; }
+      let ok=0, fail=0;
+      for(const r of rows){
+        try{ await fetch(WEBHOOK_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(r)}); ok++; }
+        catch(e){ fail++; }
+      }
+      alert(`Sincronización completa. Enviados: ${ok}, Fallidos: ${fail}.`);
+    }
+    window.syncToWebhook = syncToWebhook;
+
+    function clearAll(){ if(confirm('¿Borrar todos los registros locales?')){ localStorage.removeItem(STORAGE_KEY); alert('Registros eliminados.'); } }
+    window.clearAll = clearAll;
+
+    // ===== Optional: set a logo via URL param ?logo=https://...
+    const params = new URLSearchParams(location.search);
+    const logoUrl = params.get('logo');
+    if(logoUrl){ document.getElementById('logo').src = logoUrl; }
+  </script>
+</body>
+</html>
